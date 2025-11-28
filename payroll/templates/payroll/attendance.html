@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1 class="mb-3">Attendance Records</h1>
+
+<a href="{% url 'mark-attendance' %}" class="btn btn-success mb-3">
+    Mark Attendance
+</a>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Employee</th>
+            <th>Date</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for att in attendance %}
+        <tr>
+            <td>{{ att.employee.name }}</td>
+            <td>{{ att.date }}</td>
+            <td>{{ att.status }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3" class="text-center">No attendance records yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

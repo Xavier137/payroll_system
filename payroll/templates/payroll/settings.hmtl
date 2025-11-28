@@ -1,0 +1,31 @@
+{% extends 'payroll/base.html' %}
+{% block title %}System Settings{% endblock %}
+{% block content %}
+<h2>System Settings</h2>
+
+<form method="post">
+{% csrf_token %}
+<div class="mb-3">
+  {{ org_form.school_name.label_tag }}
+  {{ org_form.school_name|add_class:"form-control" }}
+</div>
+<div class="mb-3">
+  {{ org_form.registration_number.label_tag }}
+  {{ org_form.registration_number|add_class:"form-control" }}
+</div>
+<div class="mb-3">
+  {{ org_form.address.label_tag }}
+  {{ org_form.address|add_class:"form-control" }}
+</div>
+<div class="mb-3">
+  {{ org_form.phone.label_tag }}
+  {{ org_form.phone|add_class:"form-control" }}
+</div>
+<div class="mb-3">
+  {{ org_form.email.label_tag }}
+  {{ org_form.email|add_class:"form-control" }}
+</div>
+
+<button type="submit" class="btn btn-success">Save Settings</button>
+</form>
+{% endblock %}

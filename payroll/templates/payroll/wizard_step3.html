@@ -1,0 +1,46 @@
+{% extends 'payroll/base.html' %}
+{% block title %}Leaves{% endblock %}
+{% block content %}
+<h2>Leaves</h2>
+<a href="{% url 'payroll:add_leave' %}" class="btn btn-success mb-2">Add Leave</a>
+
+<input type="text" id="search-leave" placeholder="Search by teacher..." class="form-control mb-3">
+
+<table class="table table-bordered table-striped">
+<thead class="table-dark">
+<tr>
+<th>Employee</th>
+<th>Start Date</th>
+<th>End Date</th>
+<th>Reason</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="leave-table">
+{% for leave in leaves %}
+<tr>
+<td>{{ leave.employee.name }}</td>
+<td>{{ leave.start_date }}</td>
+<td>{{ leave.end_date }}</td>
+<td>{{ leave.reason }}</td>
+<td>
+<a href="{% url 'payroll:edit_leave' leave.id %}" class="btn btn-warning btn-sm">Edit</a>
+<a href="{% url 'payroll:delete_leave' leave.id %}" class="btn btn-danger btn-sm">Delete</a>
+</td>
+</tr>
+{% empty %}
+<tr><td colspan="5" class="text-center">No leave records.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+
+<script>
+document.getElementById('search-leave').addEventListener('input', function() {
+    const filter = this.value.toLowerCase();
+    document.querySelectorAll('#leave-table tr').forEach(row => {
+        const name = row.children[0].textContent.toLowerCase();
+        row.style.display = name.includes(filter) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}

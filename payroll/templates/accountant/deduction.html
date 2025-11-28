@@ -1,0 +1,37 @@
+<!-- deductions_list.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>All Deductions</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Employee</th>
+            <th>Deduction Type</th>
+            <th>Amount</th>
+            <th>Date</th>
+            <th>Notes</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for deduction in deductions %}
+        <tr>
+            <td>
+                <a href="{% url 'deductions_detail' deduction.employee.id %}">
+                    {{ deduction.employee.name }}
+                </a>
+            </td>
+            <td>{{ deduction.deduction_type }}</td>
+            <td>${{ deduction.amount|floatformat:2 }}</td>
+            <td>{{ deduction.date }}</td>
+            <td>{{ deduction.notes|default:"-" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">No deductions recorded.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

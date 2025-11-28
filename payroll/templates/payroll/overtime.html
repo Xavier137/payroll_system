@@ -1,0 +1,44 @@
+{% extends 'payroll/base.html' %}
+{% block title %}Overtime{% endblock %}
+{% block content %}
+<h2>Overtime</h2>
+<a href="{% url 'payroll:add_overtime' %}" class="btn btn-success mb-2">Add Overtime</a>
+
+<input type="text" id="search-overtime" placeholder="Search by teacher..." class="form-control mb-3">
+
+<table class="table table-bordered table-striped">
+<thead class="table-dark">
+<tr>
+<th>Employee</th>
+<th>Hours</th>
+<th>Date</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="overtime-table">
+{% for ot in overtimes %}
+<tr>
+<td>{{ ot.employee.name }}</td>
+<td>{{ ot.hours }}</td>
+<td>{{ ot.date }}</td>
+<td>
+<a href="{% url 'payroll:edit_overtime' ot.id %}" class="btn btn-warning btn-sm">Edit</a>
+<a href="{% url 'payroll:delete_overtime' ot.id %}" class="btn btn-danger btn-sm">Delete</a>
+</td>
+</tr>
+{% empty %}
+<tr><td colspan="4" class="text-center">No overtime records.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+
+<script>
+document.getElementById('search-overtime').addEventListener('input', function() {
+    const filter = this.value.toLowerCase();
+    document.querySelectorAll('#overtime-table tr').forEach(row => {
+        const name = row.children[0].textContent.toLowerCase();
+        row.style.display = name.includes(filter) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}

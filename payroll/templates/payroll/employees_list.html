@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Payroll Entries</h2>
+<table class="table">
+<thead><tr><th>Employee</th><th>Cycle</th><th>Net pay</th><th>Actions</th></tr></thead>
+<tbody>
+  {% for p in payrolls %}
+  <tr>
+    <td>{{ p.employee.name }}</td>
+    <td>{{ p.cycle.period }}</td>
+    <td>{{ p.net_pay }}</td>
+    <td>
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'payroll:payslip-download' p.id %}">Download</a>
+      <a class="btn btn-sm btn-outline-success" href="{% url 'payroll:payslip-email' p.id %}">Email</a>
+    </td>
+  </tr>
+  {% empty %}<tr><td colspan="4">No payroll entries</td></tr>{% endfor %}
+</tbody>
+</table>
+{% endblock %}

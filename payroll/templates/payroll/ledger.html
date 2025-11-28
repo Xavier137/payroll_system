@@ -1,0 +1,22 @@
+{% extends "payroll/base.html" %}
+{% block title %}Payroll Ledger{% endblock %}
+{% block content %}
+<h3>Payroll Ledger</h3>
+<table class="table">
+  <thead><tr><th>Date</th><th>Teacher</th><th>Cycle</th><th>Type</th><th>Amount</th><th>Description</th></tr></thead>
+  <tbody>
+    {% for l in ledgers %}
+      <tr>
+        <td>{{ l.transaction_date }}</td>
+        <td>{{ l.entry.teacher.name }}</td>
+        <td>{{ l.entry.cycle }}</td>
+        <td>{{ l.transaction_type }}</td>
+        <td>{{ l.amount }}</td>
+        <td>{{ l.description }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6">No ledger entries yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

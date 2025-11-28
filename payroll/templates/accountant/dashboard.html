@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accountant Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f8f9fa; }
+        .card { transition: transform 0.2s; }
+        .card:hover { transform: translateY(-2px); }
+        .summary-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .summary-card h4 { margin: 0; }
+        .alert-item { display: flex; align-items: center; margin-bottom: 8px; }
+        .alert-item i { margin-right: 8px; }
+        .table-responsive { max-height: 400px; overflow-y: auto; }
+        .btn-group-custom .btn { margin-right: 5px; }
+        .formula-box { background: #e9ecef; padding: 15px; border-radius: 5px; }
+        .search-input { margin-bottom: 15px; }
+    </style>
+</head>
+<body class="bg-light">
+<div class="container mt-4">
+    <!-- PAGE TITLE -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-bar-chart-line-fill"></i> TechPay</h2>
+        <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#sidebar" aria-expanded="false" aria-controls="sidebar">
+            <i class="bi bi-list"></i> Menu
+        </button>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="row mb-4">
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card shadow-sm summary-card text-center">
+                <i class="bi bi-cash-stack fs-1"></i>
+                <h6>Total Payroll</h6>
+                <h4>${{ total_payroll|default:"0" }}</h4>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card shadow-sm summary-card text-center">
+                <i class="bi bi-plus-circle fs-1"></i>
+                <h6>Total Allowances</h6>
+                <h4>${{ total_allowances|default:"0" }}</h4>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card shadow-sm summary-card text-center">
+                <i class="bi bi-dash-circle fs-1"></i>
+                <h6>Total Deductions</h6>
+                <h4>${{ total_deductions|default:"0" }}</h4>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card shadow-sm summary-card text-center">
+                <i class="bi bi-receipt fs-1"></i>
+                <h6>Total Tax</h6>
+                <h4>${{ total_tax|default:"0" }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- ALERTS & REMINDERS -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-exclamation-triangle-fill text-warning"></i> Alerts & Reminders</h5>
+        </div>
+        <div class="card-body">
+            <ul class="list-unstyled">
+                {% for cycle in pending_cycles %}
+                    <li class="alert-item text-danger">
+                        <i class="bi bi-exclamation-circle"></i>
+                        <strong>{{ cycle.period }}</strong> — Payroll cycle has not been processed!
+                    </li>
+                {% empty %}
+                    <li class="alert-item text-success">
+                        <i class="bi bi-check-circle"></i>
+                        No pending payroll cycles.
+                    </li>
+                {% endfor %}
+                {% if current_cycle %}
+                    <li class="alert-item">
+                        <i class="bi bi-calendar-event"></i>
+                        Current cycle: <strong>{{ current_cycle.period }}</strong> ({{ current_cycle.start_date }} → {{ current_cycle.end_date }})
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- PAYSLIP ACTIONS WITH CONFIRMATION MODAL -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-file-earmark-pdf-fill"></i> Payslip Actions</h5>
+        </div>
+        <div class="card-body">
+            <div class="btn-group-custom">
+                <a href="{% url 'payroll:generate_payslips' %}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-file-pdf"></i> Generate Payslips (PDF)
+                </a>
+                <!-- Trigger modal -->
+                <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#confirmEmailModal">
+                    <i class="bi bi-envelope"></i> Email Payslips
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal fade" id="confirmEmailModal" tabindex="-1" aria-labelledby="confirmEmailModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="confirmEmailModalLabel">Confirm Email Sending</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            Are you sure you want to send payslips to all employees?
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <a href="{% url 'payroll:email_payslips' %}" class="btn btn-success">Yes, Send</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPORT REPORTS -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-graph-up"></i> Export Payroll Reports</h5>
+        </div>
+        <div class="card-body">
+            <div class="btn-group-custom">
+                <a href="{% url 'payroll:export_payroll' 'pdf' %}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-file-pdf"></i> PDF
+                </a>
+                <a href="{% url 'payroll:export_payroll' 'excel' %}" class="btn btn-outline-success btn-sm">
+                    <i class="bi bi-file-earmark-spreadsheet"></i> Excel
+                </a>
+                <a href="{% url 'payroll:export_payroll' 'csv' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-filetype-csv"></i> CSV
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAX & NET PAY FORMULA -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-calculator"></i> Tax & Deduction Formula</h5>
+        </div>
+        <div class="card-body">
+            <div class="formula-box">
+                <p><strong>Tax Formula:</strong></p>
+                <ul>
+                    <li>0 - 300,000 → 7%</li>
+                    <li>300,001 - 600,000 → 21,000 + 11% of amount above 300,000</li>
+                    <li>Above 600,000 → 54,000 + 15% of amount above 600,000</li>
+                </ul>
+                <p><strong>Net Pay Formula:</strong> Net Pay = Basic Salary + Allowances − Deductions − Tax</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAYROLL ENTRIES TABLE -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-table"></i> Payroll Entries for {{ current_cycle.period|default:"Current Period" }}</h5>
+        </div>
+        <div class="card-body">
+            <input type="text" class="form-control search-input" placeholder="Search employees..." id="payrollSearch">
+            <div class="table-responsive">
+                <table class="table table-striped" id="payrollTable">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Employee</th>
+                            <th>Basic</th>
+                            <th>Allowances</th>
+                            <th>Deductions</th>
+                            <th>Tax</th>
+                            <th>Net Pay</th>
+                            <th>Formula</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in payroll_entries %}
+                        <tr>
+                            <td>{{ entry.employee.name }}</td>
+                            <td>${{ entry.basic_salary }}</td>
+                            <td>${{ entry.allowances }}</td>
+                            <td>${{ entry.deductions }}</td>
+                            <td>${{ entry.tax }}</td>
+                            <td><strong>${{ entry.net_pay }}</strong></td>
+                            <td>{{ entry.basic_salary }} + {{ entry.allowances }} - {{ entry.deductions }} - {{ entry.tax }}</td>
+                            <td>
+                                {% if entry.cycle.processed %}
+                                    <span class="badge bg-success">Processed</span>
+                                {% else %}
+                                    <span class="badge bg-warning">Pending</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted">No payroll entries found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ATTENDANCE TABLE -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-clock-history"></i> Attendance Records</h5>
+        </div>
+        <div class="card-body">
+            <input type="text" class="form-control search-input" placeholder="Search attendance..." id="attendanceSearch">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="attendanceTable">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Employee</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Arrival</th>
+                            <th>Departure</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in attendance_records %}
+                        <tr>
+                            <td>{{ record.employee.name }}</td>
+                            <td>{{ record.date|date:"M d, Y" }}</td>
+                            <td>
+                                {% if record.status == "Present" %}
+                                    <span class="badge bg-success">{{ record.status }}</span>
+                                {% elif record.status == "Absent" %}
+                                    <span class="badge bg-danger">{{ record.status }}</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ record.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ record.arrival_time|default:"-" }}</td>
+                            <td>{{ record.departure_time|default:"-" }}</td>
+                            <td>{{ record.notes|default:"-" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">No attendance records found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Table search filter
+    function filterTable(inputId, tableId) {
+        const input = document.getElementById(inputId);
+        const filter = input.value.toUpperCase();
+        const table = document.getElementById(tableId);
+        const tr = table.getElementsByTagName("tr");
+        for (let i = 1; i < tr.length; i++) {
+            const td = tr[i].getElementsByTagName("td");
+            let match = false;
+            for (let j = 0; j < td.length; j++) {
+                if (td[j] && td[j].textContent.toUpperCase().indexOf(filter) > -1) {
+                    match = true;
+                    break;
+                }
+            }
+            tr[i].style.display = match ? "" : "none";
+        }
+    }
+    document.getElementById('payrollSearch').addEventListener('keyup', () => filterTable('payrollSearch', 'payrollTable'));
+    document.getElementById('attendanceSearch').addEventListener('keyup', () => filterTable('attendanceSearch', 'attendanceTable'));
+</script>
+</body>
+</html>

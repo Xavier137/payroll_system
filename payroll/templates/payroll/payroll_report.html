@@ -1,0 +1,152 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Payment Report</title>
+    <link rel="stylesheet" href="{% static 'css/report.css' %}">
+</head>
+<body>
+    <nav class="sidebar">
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+        <a href="{% url 'users' %}">Users</a>
+        <a href="{% url 'teachers' %}">Teachers</a>
+        <a href="{% url 'attendance' %}">Attendance</a>
+        <a href="{% url 'payroll' %}">Payroll</a>
+        <a href="{% url 'overtime' %}">Overtime</a>
+        <a href="{% url 'report' %}">Report</a>
+        <a href="{% url 'settings' %}">Settings</a>
+        <a href="{% url 'logout' %}">Logout</a>
+    </nav>
+
+    <main class="content">
+        <h1>Payment Report</h1>
+        <div class="report-date">Report generated on: {{ now|date:"d-m-Y H:i" }}</div>
+        <div class="tabs">
+            <button class="tab-button active" onclick="showTab('monthly')">Monthly Report</button>
+            <button class="tab-button" onclick="showTab('yearly')">Yearly Report</button>
+            <button class="tab-button" onclick="showTab('department')">Department Report</button>
+        </div>
+
+        <!-- Monthly -->
+        <div id="monthly" class="tab-content active">
+            <div class="filters">
+                <label for="month">Month:</label>
+                <select id="month">
+                    <option value="">All Months</option>
+                    {% for m in 1|make_list:12 %}
+                    <option value="{{ m }}">{{ m }}</option>
+                    {% endfor %}
+                </select>
+                <label for="year">Year:</label>
+                <select id="year">
+                    <option value="">All Years</option>
+                    {% for y in years %}
+                        <option value="{{ y }}">{{ y }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="search-container">
+                <input type="text" id="search-monthly" placeholder="Search by Employee or Department..."/>
+            </div>
+
+            <button onclick="window.print()">Print Report</button>
+
+            <table id="monthly-table">
+                <thead>
+                    <tr>
+                        <th>Employee Name</th>
+                        <th>Department</th>
+                        <th>Basic Salary (UGX)</th>
+                        <th>Overtime Pay (UGX)</th>
+                        <th>Total Payment (UGX)</th>
+                        <th>Payment Date</th>
+                    </tr>
+                </thead>
+                <tbody id="monthly-body">
+                    {% for p in payslips %}
+                    <tr>
+                        <td>{{ p.teacher.name }}</td>
+                        <td>{{ p.teacher.department }}</td>
+                        <td>{{ p.basic_salary|floatformat:2 }}</td>
+                        <td>{{ p.overtime_pay|floatformat:2 }}</td>
+                        <td>{{ p.total_payment|floatformat:2 }}</td>
+                        <td>{{ p.date }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Yearly -->
+        <div id="yearly" class="tab-content">
+            <div class="filters">
+                <label for="year-yearly">Year:</label>
+                <select id="year-yearly">
+                    <option value="">All Years</option>
+                    {% for y in years %}
+                        <option value="{{ y }}">{{ y }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button onclick="window.print()">Print Report</button>
+            <table id="yearly-table">
+                <thead>
+                    <tr>
+                        <th>Year</th>
+                        <th>Total Basic Salary (UGX)</th>
+                        <th>Total Overtime Pay (UGX)</th>
+                        <th>Total Payment (UGX)</th>
+                        <th>Number of Payments</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for y in yearly_data %}
+                    <tr>
+                        <td>{{ y.date__year }}</td>
+                        <td>{{ y.total_basic|floatformat:2 }}</td>
+                        <td>{{ y.total_ot|floatformat:2 }}</td>
+                        <td>{{ y.total_payment|floatformat:2 }}</td>
+                        <td>{{ y.count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Department -->
+        <div id="department" class="tab-content">
+            <div class="search-container">
+                <input type="text" id="search-dept" placeholder="Search by Department..." />
+            </div>
+            <button onclick="window.print()">Print Report</button>
+            <table id="dept-table">
+                <thead>
+                    <tr>
+                        <th>Department</th>
+                        <th>Total Basic Salary (UGX)</th>
+                        <th>Total Overtime Pay (UGX)</th>
+                        <th>Total Payment (UGX)</th>
+                        <th>Number of Employees</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in department_data %}
+                    <tr>
+                        <td>{{ d.teacher__department }}</td>
+                        <td>{{ d.total_basic|floatformat:2 }}</td>
+                        <td>{{ d.total_ot|floatformat:2 }}</td>
+                        <td>{{ d.total_payment|floatformat:2 }}</td>
+                        <td>{{ d.count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script src="{% static 'js/report.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{% extends "accountant/base.html" %}
+{% block content %}
+
+<h2 class="mb-4">Attendance Records</h2>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Employee</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Arrival Time</th>
+            <th>Departure Time</th>
+            <th>Notes</th>
+        </tr>
+    </thead>
+
+    <tbody>
+    {% for record in attendance_records %}
+        <tr>
+            <td>{{ record.employee.name }}</td>
+            <td>{{ record.date }}</td>
+            <td>{{ record.status }}</td>
+            <td>{{ record.arrival_time|default:"-" }}</td>
+            <td>{{ record.departure_time|default:"-" }}</td>
+            <td>{{ record.notes|default:"-" }}</td>
+        </tr>
+    {% empty %}
+        <tr>
+            <td colspan="6" class="text-center">No attendance records found.</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

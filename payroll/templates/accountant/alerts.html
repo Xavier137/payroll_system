@@ -1,0 +1,38 @@
+<!-- ALERTS & REMINDERS -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-exclamation-triangle-fill text-warning"></i> Alerts & Reminders</h5>
+    </div>
+    <div class="card-body">
+        <ul class="list-unstyled">
+            {% for alert in alerts %}
+                <li class="alert-item text-warning">
+                    <i class="bi bi-bell"></i>
+                    {{ alert.message }} (Created: {{ alert.date_created|date:"M d, Y" }})
+                </li>
+            {% empty %}
+                <li class="alert-item text-success">
+                    <i class="bi bi-check-circle"></i>
+                    No unread alerts.
+                </li>
+            {% endfor %}
+            {% for cycle in pending_cycles %}
+                <li class="alert-item text-danger">
+                    <i class="bi bi-exclamation-circle"></i>
+                    <strong>{{ cycle.period }}</strong> — Payroll cycle has not been processed!
+                </li>
+            {% empty %}
+                <li class="alert-item text-success">
+                    <i class="bi bi-check-circle"></i>
+                    No pending payroll cycles.
+                </li>
+            {% endfor %}
+            {% if current_cycle %}
+                <li class="alert-item">
+                    <i class="bi bi-calendar-event"></i>
+                    Current cycle: <strong>{{ current_cycle.period }}</strong> ({{ current_cycle.start_date }} → {{ current_cycle.end_date }})
+                </li>
+            {% endif %}
+        </ul>
+    </div>
+</div>

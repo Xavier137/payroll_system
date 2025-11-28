@@ -1,0 +1,36 @@
+{% extends "payroll/base.html" %}
+{% block title %}Payroll — Review{% endblock %}
+{% block content %}
+<h3>Step 3 — Review & Publish ({{ cycle }})</h3>
+
+<table class="table table-striped">
+  <thead><tr><th>Teacher</th><th>Basic</th><th>Allowances</th><th>Deductions</th><th>Tax</th><th>Net</th></tr></thead>
+  <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.teacher_name }}</td>
+        <td>{{ r.basic }}</td>
+        <td>{{ r.allowances }}</td>
+        <td>{{ r.deductions }}</td>
+        <td>{{ r.tax }}</td>
+        <td>{{ r.net }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="mb-3">
+  <strong>Totals:</strong>
+  Basic: {{ totals.basic }} |
+  Allowances: {{ totals.allowances }} |
+  Deductions: {{ totals.deductions }} |
+  Net: {{ totals.net }}
+</div>
+
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="confirm" value="1">
+  <a class="btn btn-secondary" href="{% url 'payroll:wizard-step2' cycle.id %}">Back</a>
+  <button type="submit" class="btn btn-success">Publish Payroll & Create Ledger</button>
+</form>
+{% endblock %}

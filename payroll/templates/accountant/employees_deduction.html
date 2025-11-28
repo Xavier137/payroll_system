@@ -1,0 +1,33 @@
+
+<!-- deductions_detail.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Deductions for {{ employee.name }}</h2>
+<p><a href="{% url 'deductions_list' %}">&larr; Back to all deductions</a></p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Deduction Type</th>
+            <th>Amount</th>
+            <th>Date</th>
+            <th>Notes</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for deduction in deductions %}
+        <tr>
+            <td>{{ deduction.deduction_type }}</td>
+            <td>${{ deduction.amount|floatformat:2 }}</td>
+            <td>{{ deduction.date }}</td>
+            <td>{{ deduction.notes|default:"-" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">No deductions found for this employee.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
